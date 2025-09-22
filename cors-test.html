@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>CORS Test</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                margin: 20px;
+            }
+            .test-result {
+                margin: 10px 0;
+                padding: 10px;
+                border-radius: 5px;
+            }
+            .success {
+                background-color: #d4edda;
+                border: 1px solid #c3e6cb;
+                color: #155724;
+            }
+            .error {
+                background-color: #f8d7da;
+                border: 1px solid #f5c6cb;
+                color: #721c24;
+            }
+            button {
+                margin: 5px;
+                padding: 10px 15px;
+                cursor: pointer;
+            }
+            #results {
+                margin-top: 20px;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>CORS Configuration Test</h1>
+        <p>
+            Testing CORS from different 127.0.0.1 origins to Laravel API on port
+            8000
+        </p>
+
+        <div>
+            <button onclick="testCORS('http://127.0.0.1:3000')">
+                Test 127.0.0.1:3000
+            </button>
+            <button onclick="testCORS('http://127.0.0.1:5173')">
+                Test 127.0.0.1:5173
+            </button>
+            <button onclick="testCORS('http://127.0.0.1:3000')">
+                Test 127.0.0.1:3000
+            </button>
+            <button onclick="testCORS('http://127.0.0.1:5173')">
+                Test 127.0.0.1:5173
+            </button>
+            <button onclick="testCORS('http://127.0.0.1:8000')">
+                Test 127.0.0.1:8000
+            </button>
+            <button onclick="testCORS('https://sahab-ybs5.vercel.app')">
+                Test Vercel
+            </button>
+        </div>
+
+        <div id="results"></div>
+
+        <script>
+            async function testCORS(origin) {
+                const resultsDiv = document.getElementById("results");
+                const resultDiv = document.createElement("div");
+                resultDiv.className = "test-result";
+
+                try {
+                    const response = await fetch(
+                        "http://127.0.0.1:8000/api/cors-test",
+                        {
+                            method: "GET",
+                            headers: {
+                                Origin: origin,
+                            },
+                        }
+                    );
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        resultDiv.className = "test-result success";
+                        resultDiv.innerHTML = `
+                        <strong>✅ ${origin}</strong><br>
+                        Status: ${response.status}<br>
+                        CORS Header: ${response.headers.get(
+                            "Access-Control-Allow-Origin"
+                        )}<br>
+                        Response: ${JSON.stringify(data, null, 2)}
+                    `;
+                    } else {
+                        resultDiv.className = "test-result error";
+                        resultDiv.innerHTML = `
+                        <strong>❌ ${origin}</strong><br>
+                        Status: ${response.status}<br>
+                        Error: ${response.statusText}
+                    `;
+                    }
+                } catch (error) {
+                    resultDiv.className = "test-result error";
+                    resultDiv.innerHTML = `
+                    <strong>❌ ${origin}</strong><br>
+                    Error: ${error.message}
+                `;
+                }
+
+                resultsDiv.appendChild(resultDiv);
+            }
+        </script>
+    </body>
+</html>
